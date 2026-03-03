@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Sistema Completo - Checklist Locação</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#f3f4f6;margin:0;padding:20px}
+.container{max-width:1200px;margin:auto;background:#fff;padding:25px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.08)}
+h2{margin-top:0}
+.section{margin-bottom:30px;padding:20px;border:1px solid #e5e7eb;border-radius:10px}
+.section h3{margin-top:0}
+label{display:block;margin-top:10px;font-weight:600}
+input,select,textarea{width:100%;padding:6px;margin-top:4px;border:1px solid #ccc;border-radius:6px}
+button{margin-top:12px;padding:8px 14px;border:none;border-radius:6px;background:#2563eb;color:#fff;cursor:pointer}
+button:hover{opacity:.9}
+.hidden{display:none}
+.resumo{background:#f9fafb;padding:15px;border-radius:8px;border:1px solid #ddd}
+.check-group{margin-top:8px}
+.check-group input{width:auto;margin-right:6px}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Checklist Completo - Saída de Locação</h2>
+
+<!-- CONTRATO -->
+<div class="section">
+<h3>Contrato de Locação</h3>
+
+<label>Proprietário</label>
+<input type="text">
+
+<label>Inquilino</label>
+<input type="text">
+
+<label>Endereço do Imóvel</label>
+<input type="text">
+
+<label>Valor do Aluguel (Contrato)</label>
+<input type="number">
+
+<label>Vigência do Contrato</label>
+<input type="text" placeholder="Ex: 30 meses">
+
+<label>Multa Contratual</label>
+<input type="number" id="multa" step="0.01" oninput="gerarResumo()">
+
+<div class="check-group">
+<input type="checkbox" onclick="toggle('validContrato')"> Assinatura do contrato válida
+</div>
+<div id="validContrato" class="hidden">
+<div class="check-group"><input type="checkbox"> Assinado por ambas as partes</div>
+<div class="check-group"><input type="checkbox"> Total de páginas confere</div>
+<div class="check-group"><input type="checkbox"> Cláusula Loft/CredPago validada</div>
+</div>
+</div>
+
+<!-- ENTREGA DE CHAVES -->
+<div class="section">
+<h3>Entrega de Chaves</h3>
+<div class="check-group">
+<input type="checkbox" onclick="toggle('validChaves')"> Documento de entrega anexado
+</div>
+<div id="validChaves" class="hidden">
+<label>Data de Entrega</label>
+<input type="date">
+<div class="check-group"><input type="checkbox"> Assinado pelo inquilino</div>
+<div class="check-group"><input type="checkbox"> Endereço confere</div>
+<div class="check-group"><input type="checkbox"> E-mail de desocupação anexado</div>
+</div>
+</div>
+
+<!-- VISTORIA INICIAL -->
+<div class="section">
+<h3>Vistoria Inicial</h3>
+<div class="check-group">
+<input type="checkbox" onclick="toggle('vistoriaInicial')"> Vistoria inicial anexada
+</div>
+<div id="vistoriaInicial" class="hidden">
+<div class="check-group"><input type="checkbox"> Assinada pelo vistoriador</div>
+<div class="check-group"><input type="checkbox"> Assinada pelo inquilino</div>
+<div class="check-group"><input type="checkbox"> Endereço correto</div>
+</div>
+</div>
+
+<!-- VISTORIA FINAL -->
+<div class="section">
+<h3>Vistoria Final</h3>
+<div class="check-group">
+<input type="checkbox" onclick="toggle('vistoriaFinal')"> Vistoria final anexada
+</div>
+<div id="vistoriaFinal" class="hidden">
+<div class="check-group"><input type="checkbox"> Assinada pelo vistoriador</div>
+<div class="check-group"><input type="checkbox"> Assinada pelo inquilino</div>
+<div class="check-group"><input type="checkbox"> Fotos de saída anexadas</div>
+</div>
+</div>
+
+<!-- ORÇAMENTOS -->
+<div class="section">
+<h3>Orçamentos</h3>
+<label>Orçamento 1</label>
+<input type="number" id="orc1" step="0.01" oninput="gerarResumo()">
+<label>Orçamento 2</label>
+<input type="number" id="orc2" step="0.01" oninput="gerarResumo()">
+</div>
+
+<!-- DESPESAS -->
+<div class="section">
+<h3>Despesas (IPTU, Luz, Água, Condomínio...)</h3>
+<div id="itensContainer"></div>
+<button type="button" onclick="adicionarItem()">Adicionar Item</button>
+</div>
+
+<!-- RESUMO -->
+<div class="section resumo">
+<h3>Resumo Geral</h3>
+<div id="listaResumo"></div>
+<div id="totalResumo" style="margin-top:10px;font-weight:bold"></div>
+</div>
+
+</div>
+
+<script>
+function toggle(id){
+const el=document.getElementById(id);
+el.classList.toggle('hidden');
+}
+
+function adicionarItem(){
+const container=document.getElementById('itensContainer');
+const div=document.createElement('div');
+div.style.border='1px solid #ddd';
+div.style.padding='10px';
+div.style.marginTop='10px';
+div.style.borderRadius='6px';
+
+div.innerHTML=`
+<label>Nome do Item</label>
+<input type="text" class="nomeItem" oninput="gerarResumo()">
+<label>Mês Referência</label>
+<input type="text" class="mesRef" oninput="gerarResumo()">
+<label>Data Vencimento</label>
+<input type="date" class="vencimento" oninput="gerarResumo()">
+<label>Valor</label>
+<input type="number" class="valorItem" step="0.01" oninput="gerarResumo()">
+`;
+
+container.appendChild(div);
+}
+
+function gerarResumo(){
+const lista=document.getElementById('listaResumo');
+const totalDiv=document.getElementById('totalResumo');
+lista.innerHTML='';
+let total=0;
+
+// Multa
+const multa=parseFloat(document.getElementById('multa').value)||0;
+lista.innerHTML+=`Multa contratual: R$ ${multa.toFixed(2)}<br>`;
+total+=multa;
+
+// Menor orçamento
+const orc1=parseFloat(document.getElementById('orc1').value)||0;
+const orc2=parseFloat(document.getElementById('orc2').value)||0;
+let menor=0;
+if(orc1>0 && orc2>0){menor=Math.min(orc1,orc2);} else if(orc1>0){menor=orc1;} else if(orc2>0){menor=orc2;}
+lista.innerHTML+=`Menor orçamento: R$ ${menor.toFixed(2)}<br>`;
+total+=menor;
+
+// Itens
+const nomes=document.querySelectorAll('.nomeItem');
+const venc=document.querySelectorAll('.vencimento');
+const valores=document.querySelectorAll('.valorItem');
+
+for(let i=0;i<nomes.length;i++){
+if(!nomes[i].value) continue;
+const valor=parseFloat(valores[i].value)||0;
+total+=valor;
+lista.innerHTML+=`${nomes[i].value}, vencimento ${venc[i].value||'-'} valor R$ ${valor.toFixed(2)}<br>`;
+}
+
+totalDiv.innerHTML=`Total Geral: R$ ${total.toFixed(2)}`;
+}
+</script>
+
+</body>
+</html>
